@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>move. — Ride anywhere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="auth.css" />
+    <link rel="stylesheet" href="landing.css" />
+    <link rel="stylesheet" href="map.css" />
+    <link rel="stylesheet" href="trip.css" />
+  </head>
+  <body>
+    <section class="landing-page" id="landingPage">
+      <nav class="landing-nav"><a class="landing-brand" href="#">move<span>.</span></a><div><button class="landing-login" data-auth="login">Log in</button><button class="landing-signup" data-auth="signup">Sign up</button></div></nav>
+      <div class="landing-hero"><div class="landing-copy"><p class="eyebrow">RIDE WITH CONFIDENCE</p><h1>Move through<br><em>your city.</em></h1><p class="landing-text">Safe, reliable rides are just a few taps away. Wherever your day takes you, move. gets you there.</p><div class="landing-actions"><button class="hero-primary" data-auth="signup">Get started <span>→</span></button><button class="hero-secondary" data-auth="login">I have an account</button></div><div class="hero-stats"><span><b>4.98 ★</b> rider rating</span><span><b>24/7</b> available rides</span><span><b>30k+</b> happy riders</span></div></div><div class="landing-visual"><div class="city-orb"></div><div class="route-path"></div><div class="landing-car">▰</div><div class="location-card pickup-card"><i>●</i><span><small>Pickup</small><b>Current location</b></span></div><div class="location-card drop-card"><i>◆</i><span><small>Destination</small><b>Anywhere in Dhaka</b></span></div></div></div>
+      <div class="landing-footer"><span>© 2026 move.</span><span>Safe rides. Better days.</span><span>Dhaka, Bangladesh</span></div>
+    </section>
+    <div class="app-shell app-hidden" id="appShell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="move home">move<span>.</span></a>
+        <nav aria-label="Main navigation">
+          <button class="nav-item active" data-view="home"><i>⌂</i><span>Home</span></button>
+          <button class="nav-item" data-view="activity"><i>◷</i><span>Activity</span></button>
+          <button class="nav-item" data-view="wallet"><i>▣</i><span>Wallet</span></button>
+          <button class="nav-item" data-view="profile"><i>♙</i><span>Profile</span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <button class="help-button">?<span>Help</span></button>
+          <div class="mini-profile"><div class="avatar">AR</div><div><b>Arif Rahman</b><small>4.98 rating</small></div><span>⌄</span></div>
+        </div>
+      </aside>
+
+      <main>
+        <section class="topbar">
+          <button class="mobile-menu" aria-label="Open menu">☰</button>
+          <div class="location-pill"><span class="status-dot"></span> Dhaka, Bangladesh</div>
+          <div class="top-actions" id="authArea"><button class="auth-link" data-auth="login">Log in</button><button class="auth-button" data-auth="signup">Sign up</button></div>
+        </section>
+
+        <section id="home" class="view active-view">
+          <div class="home-grid">
+            <div class="booking-panel">
+              <p class="eyebrow">GOOD MORNING, ARIF</p>
+              <h1>Where are you<br><em>going?</em></h1>
+              <div class="welcome-auth" id="welcomeAuth">
+                <span>Already have an account?</span>
+                <button class="welcome-login" data-auth="login">Log in</button>
+                <button class="welcome-signup" data-auth="signup">Sign up</button>
+              </div>
+              <div class="route-card">
+                <div class="route-line"></div>
+                <label class="place-field"><span class="pickup-dot"></span><input id="pickup" value="Current location" aria-label="Pickup location"/><button class="field-action">⌖</button></label>
+                <label class="place-field"><span class="destination-pin"></span><input id="destination" placeholder="Where to?" aria-label="Destination"/><button class="field-action">⌕</button></label>
+                <button id="addStop" class="add-stop">+ Add a stop</button>
+              </div>
+              <div class="quick-locations">
+                <h3>Saved places</h3>
+                <div class="saved-row"><button class="saved-place" data-destination="Home, Dhanmondi"><span class="saved-icon home-icon">⌂</span><span><b>Home</b><small>Dhanmondi, Dhaka</small></span></button><button class="saved-place" data-destination="Office, Gulshan"><span class="saved-icon work-icon">▥</span><span><b>Work</b><small>Gulshan 2, Dhaka</small></span></button></div>
+              </div>
+              <div class="recent-wrap"><h3>Recent</h3><button class="recent" data-destination="Hazrat Shahjalal International Airport"><span>✈</span><div><b>Hazrat Shahjalal Intl. Airport</b><small>Airport Road, Dhaka</small></div><i>›</i></button></div>
+            </div>
+            <div class="map-panel">
+              <div id="liveMap" aria-label="Interactive map"></div>
+              <div class="map-grid"></div>
+              <div class="road r1"></div><div class="road r2"></div><div class="road r3"></div><div class="road r4"></div><div class="road r5"></div>
+              <div class="map-label label1">GULSHAN</div><div class="map-label label2">BANANI</div><div class="map-label label3">MOHAKHALI</div>
+              <span class="water water1"></span><span class="park park1"></span><span class="park park2"></span>
+              <div class="car car-one">➤</div><div class="car car-two">➤</div><div class="car car-three">➤</div>
+              <div class="user-pin"><span></span></div>
+              <div class="map-controls"><button id="locate" title="Locate me">⌖</button><button id="zoomIn">+</button><button id="zoomOut">−</button></div>
+              <div class="map-credit">© OpenStreetMap</div>
+              <div class="map-message" id="mapMessage">You're here</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="activity" class="view page-view"><p class="eyebrow">YOUR JOURNEYS</p><h2>Activity</h2><div class="history-card"><div class="history-date">JULY 10</div><div class="trip-row"><span class="trip-icon">⌂</span><div><b>Home</b><small>Gulshan 2 · 7:42 PM</small></div><strong>৳ 285</strong></div><div class="trip-row"><span class="trip-icon">▥</span><div><b>Office</b><small>Banani · 9:15 AM</small></div><strong>৳ 210</strong></div><div class="history-date">JULY 8</div><div class="trip-row"><span class="trip-icon">✈</span><div><b>Airport</b><small>Terminal 2 · 4:30 AM</small></div><strong>৳ 650</strong></div></div></section>
+        <section id="wallet" class="view page-view"><p class="eyebrow">PAYMENTS</p><h2>Wallet</h2><div class="wallet-grid"><div class="balance-card"><span>move. cash</span><b>৳ 1,250.00</b><small>Available balance</small><button>Add money</button></div><div class="payment-card"><h3>Payment methods</h3><div><span class="card-logo">VISA</span><b>•••• 4242</b><small>Default</small></div><div><span class="cash-logo">৳</span><b>Cash</b><small>Available</small></div></div></div></section>
+        <section id="profile" class="view page-view"><p class="eyebrow">YOUR ACCOUNT</p><h2>Profile</h2><div class="profile-card"><div class="large-avatar">AR</div><div><h3>Arif Rahman</h3><p>arif.rahman@email.com · +880 1712 345678</p><span class="rating">★ 4.98 <small>Rider rating</small></span></div><button>Edit profile</button></div><div class="settings"><button>Personal details <span>›</span></button><button>Privacy <span>›</span></button><button>Safety center <span>›</span></button></div></section>
+      </main>
+    </div>
+
+    <div class="ride-sheet" id="rideSheet" aria-hidden="true">
+      <div class="sheet-backdrop"></div>
+      <div class="sheet-content"><button class="close-sheet" id="closeSheet">×</button><div class="sheet-route"><span class="pickup-dot"></span><div><small>Pickup</small><b id="sheetPickup">Current location</b></div><span class="route-arrow">→</span><div><small>Destination</small><b id="sheetDestination"></b></div></div><h2>Choose a ride</h2><div class="ride-options"><button class="ride-option selected" data-price="235"><span class="car-art sedan">▰</span><span><b>MoveX</b><small>Affordable, everyday rides · 4 min away</small></span><strong>৳ 235</strong></button><button class="ride-option" data-price="340"><span class="car-art premium">▰</span><span><b>Premium</b><small>High-end cars with top-rated drivers · 6 min</small></span><strong>৳ 340</strong></button><button class="ride-option" data-price="160"><span class="car-art bike">●</span><span><b>Bike</b><small>Quick rides for one · 2 min away</small></span><strong>৳ 160</strong></button></div><button id="confirmRide" class="confirm-ride">Request MoveX · ৳ 235</button></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <aside class="trip-status-card" id="tripStatusCard" aria-live="polite">
+      <button class="close-trip" id="closeTripStatus" aria-label="Close trip status">×</button>
+      <p class="eyebrow">LIVE RIDE UPDATE</p>
+      <h3 id="tripStatusTitle">Finding your driver</h3>
+      <p id="tripStatusText">We’re notifying nearby drivers.</p>
+      <div class="trip-progress"><span id="tripProgress"></span></div>
+      <div class="driver-preview hidden" id="driverPreview"><span class="driver-avatar">RK</span><div><b id="driverName">Rahim Khan</b><small>★ 4.96 · Toyota Axio · DHAKA METRO GA 22-4821</small></div><a href="tel:999" aria-label="Call driver">☎</a></div>
+    </aside>
+    <div class="auth-modal" id="authModal" aria-hidden="true">
+      <div class="auth-backdrop"></div>
+      <div class="auth-card">
+        <button class="close-auth" id="closeAuth" aria-label="Close">×</button>
+        <a class="auth-brand" href="#home">move<span>.</span></a>
+        <div id="loginForm" class="auth-form">
+          <p class="eyebrow">WELCOME BACK</p><h2>Log in to ride.</h2>
+          <label>Email<input id="loginEmail" type="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="loginPassword" type="password" placeholder="Your password" required></label>
+          <button class="auth-submit" id="loginSubmit">Log in</button>
+          <p class="form-switch">New to move? <button data-auth="signup">Create an account</button></p>
+        </div>
+        <div id="signupForm" class="auth-form hidden">
+          <p class="eyebrow">GET STARTED</p><h2>Create your account.</h2>
+          <label>Full name<input id="signupName" type="text" placeholder="Your name" required></label>
+          <label>Email<input id="signupEmail" type="email" placeholder="you@example.com" required></label>
+          <label>Phone number <small>(optional)</small><input id="signupPhone" type="tel" placeholder="+880 1XXX XXXXXX"></label>
+          <label>Password<input id="signupPassword" type="password" placeholder="At least 6 characters" required></label>
+          <button class="auth-submit" id="signupSubmit">Create account</button>
+          <p class="form-switch">Already have an account? <button data-auth="login">Log in</button></p>
+        </div>
+      </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+    <script src="map.js"></script>
+    <script src="auth.js"></script>
+    <script src="socket.js"></script>
+    <script src="rides-ui.js"></script>
+  </body>
+</html>
