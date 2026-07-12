@@ -10,21 +10,49 @@
   const destinationIcon = L.divIcon({ className: '', html: '<div class="destination-marker"></div>', iconSize: [22, 22], iconAnchor: [11, 21] });
   let currentMarker;
   let destinationMarker;
+  let trackingWatchId = null;
 
   function message(text) {
     const box = document.querySelector('#mapMessage');
     box.textContent = text; box.classList.add('show');
     setTimeout(() => box.classList.remove('show'), 2400);
   }
-  function showLocation(position) {
+
+  function showLocation(position, isLive = false) {
     const point = [position.coords.latitude, position.coords.longitude];
     if (currentMarker) currentMarker.setLatLng(point); else currentMarker = L.marker(point, { icon: currentIcon }).addTo(map).bindPopup('Your current location');
-    map.flyTo(point, 15, { duration: 1.1 });
-    message('Current location found');
+    if (isLive) map.panTo(point); else map.flyTo(point, 15, { duration: 1.1 });
+    if (!isLive) message('Current location found');
   }
+
+  function handleLocationError(error) {
+    const messages = {
+      1: 'Location permission was denied',
+      2: 'Location information is unavailable',
+      3: 'Location lookup timed out'
+    };
+    message(messages[error.code] || 'Unable to find your location');
+  }
+
   function locate() {
     if (!navigator.geolocation) return message('Location is not available in this browser');
-    navigator.geolocation.getCurrentPosition(showLocation, () => message('Allow location access to find you'), { enableHighAccuracy: true, timeout: 10000 });
+
+    if (trackingWatchId !== null) {
+      navigator.geolocation.clearWatch(trackingWatchId);
+      trackingWatchId = null;
+      return message('Live tracking stopped');
+    }
+
+    navigator.geolocation.getCurrentPosition((position) => {
+      showLocation(position);
+      message('Tracking your live location');
+    }, handleLocationError, { enableHighAccuracy: true, timeout: 10000 });
+
+    trackingWatchId = navigator.geolocation.watchPosition((position) => showLocation(position, true), handleLocationError, {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 5000
+    });
   }
   async function searchDestination() {
     const value = document.querySelector('#destination').value.trim();

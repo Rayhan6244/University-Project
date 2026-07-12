@@ -14,7 +14,7 @@ const Ride = require('./models/Ride');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: true, credentials: true } });
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
 app.use(cors());
 app.use(express.json());
@@ -57,6 +57,25 @@ io.on('connection', (socket) => {
   });
 });
 
+function startServer(port) {
+  return new Promise((resolve, reject) => {
+    server.once('error', (error) => {
+      if (error.code === 'EADDRINUSE') {
+        const fallbackPort = port + 1;
+        console.warn(`Port ${port} is already in use. Trying ${fallbackPort} instead.`);
+        resolve(startServer(fallbackPort));
+        return;
+      }
+      reject(error);
+    });
+
+    server.listen(port, '0.0.0.0', () => {
+      console.log(`move is running at http://localhost:${port}`);
+      resolve(port);
+    });
+  });
+}
+
 async function start() {
   if (!process.env.MONGODB_URI) {
     console.warn('MONGODB_URI is not set. Add it to a .env file before using authentication.');
@@ -65,7 +84,7 @@ async function start() {
     console.log('Connected to MongoDB');
   }
 
-  server.listen(PORT, () => console.log(`move is running at http://localhost:${PORT}`));
+  await startServer(PORT);
 }
 
 start().catch((error) => {
